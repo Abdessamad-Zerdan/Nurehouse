@@ -1,0 +1,212 @@
+// Nurehouse — texts in Turkish (default) and English, plus Turkish suffix helpers for names.
+(function (global) {
+  'use strict';
+
+  // ---- Turkish suffixes for names: Pamuk'un, Mars'a, Lila'yı, Duman'da ----
+  const VOW = 'aeıioöuüAEIİOÖUÜ';
+  function lastVowel(w) { for (let i = w.length - 1; i >= 0; i--) if (VOW.includes(w[i])) return w[i].toLocaleLowerCase('tr'); return 'e'; }
+  function endsVowel(w) { return VOW.includes(w[w.length - 1] || ''); }
+  const four = (v) => ({ a: 'ı', ı: 'ı', o: 'u', u: 'u', e: 'i', i: 'i', ö: 'ü', ü: 'ü' }[v] || 'i');
+  const two = (v) => ('aıou'.includes(v) ? 'a' : 'e');
+  const hard = (w) => 'fstkçşhp'.includes((w[w.length - 1] || '').toLocaleLowerCase('tr'));
+  const TR = {
+    gen: (n) => `${n}'${endsVowel(n) ? 'n' : ''}${four(lastVowel(n))}n`,     // Pamuk'un
+    dat: (n) => `${n}'${endsVowel(n) ? 'y' : ''}${two(lastVowel(n))}`,       // Pamuk'a
+    acc: (n) => `${n}'${endsVowel(n) ? 'y' : ''}${four(lastVowel(n))}`,      // Pamuk'u
+    loc: (n) => `${n}'${hard(n) ? 't' : 'd'}${two(lastVowel(n))}`,           // Pamuk'ta
+    abl: (n) => `${n}'${hard(n) ? 't' : 'd'}${two(lastVowel(n))}n`,          // Pamuk'tan
+    with: (n) => `${n}'${endsVowel(n) ? 'y' : ''}l${two(lastVowel(n))}`      // Pamuk'la
+  };
+
+  const D = {
+    tr: {
+      'menu.feed': '🍽️ Mama ver', 'menu.treat': '🐟 Ödül maması', 'menu.ball': '🧶 Yumak at', 'menu.laser': '🔴 Lazer', 'menu.dance': '💃 Dans et',
+      'menu.joke': '😹 Şaka yap', 'menu.sleep': '😴 Uyu', 'menu.hang': '🧵 İpe tırman', 'menu.profile': '📋 Profili aç', 'menu.groom': '🪮 Tımar ol',
+      'tray.feedAll': '🍽️ Herkese mama ver', 'tray.ball': '🧶 Yumak at', 'tray.laser': '🔴 Lazer işaretçisi',
+      'say.yum': 'Mmm, nefis! Teşekkürler {o}!', 'say.treat': 'Ödül! En sevdiğim!', 'say.full': 'Tokum, sonra yerim.',
+      'sign.hungry': '😿 Acıktım!', 'sign.hungrySub': 'mama vermek için tıkla',
+      'stat.hunger': 'Tokluk', 'stat.mood': 'Keyif', 'stat.energy': 'Enerji', 'stat.lastFed': 'Son mama: {t}', 'stat.never': 'henüz kaydedilmedi',
+      'time.now': 'az önce', 'time.min': '{n} dk önce', 'time.h': '{n} saat önce', 'time.d': '{n} gün önce',
+      'btn.feed': '🍽️ Mama ver', 'btn.treat': '🐟 Ödül', 'btn.ball': '🧶 Yumak', 'btn.laser': '🔴 Lazer',
+      'hint.rightClick': 'İpucu: ekrandaki bir kediye sağ tıkla: mama, ödül, yumak, lazer, dans…',
+      'mood.happy': 'Mutlu', 'mood.ok': 'İyi', 'mood.hungry': 'Aç', 'mood.sleepy': 'Uykulu',
+      'app.tagline': 'kedilerin ekranında',
+      'nav.home': '🏠 Ev halkı', 'nav.settings': '⚙ Ayarlar', 'nav.cats': 'Kedilerin',
+      'cat.add': '＋ Kedi ekle', 'cats.onScreen': 'Kediler ekranda', 'hint.toggle': 'Ctrl + Alt + P gizler/gösterir · Ctrl + Alt + D dans partisi',
+      'dance.party': '💃 Dans partisi!',
+      'welcome.title': "Nurehouse'a hoş geldin", 'welcome.text': 'Her kedini ekle, nasıl göründüğünü tasarla, hikâyesini yaz. Sen çalışırken ekranında gezsinler, pencerelerinin üstüne otursunlar, dans etsinler.',
+      'welcome.add': '＋ İlk kedini ekle', 'welcome.samples': '3 örnek kediyle dene',
+      'home.title': 'Ev halkı', 'home.count': '{n} kedi burada yaşıyor', 'home.upcoming': 'Yaklaşanlar', 'home.upcomingSub': 'önümüzdeki 7 günün bakım hatırlatmaları ve doğum günleri',
+      'home.nothing': 'Bu hafta bir şey yok. Herkes sağlıklı ve kendinden memnun.', 'home.feeding': 'Mama saatleri',
+      'when.late': '{n} gün gecikti', 'when.today': 'bugün', 'when.in': '{n} gün sonra', 'birthday': 'Doğum günü!',
+      'done': 'Yapıldı ✓', 'forever': '🌈 hep kalbimizde',
+      'age.kitten': 'yavru', 'age.months': '{n} aylık', 'age.years': '{n} yaşında',
+      'tab.look': '🎨 Görünüş', 'tab.story': '📖 Hikâye', 'tab.care': '🩺 Bakım', 'tab.card': '🖼️ Paylaşım kartı',
+      'delete': 'Sil', 'surprise': '🎲 Rastgele', 'onScreen': 'Ekranda', 'danceNow': '💃 Dans ettir', 'speakNow': '🗣️ Bir şey söyle',
+      'preview.cap': '{name} ekranında böyle görünecek.', 'preview.capMem': 'Ekranda tutarsan haleyle görünür.',
+      'look.pattern': 'Tüy deseni', 'look.colors': 'Renkler', 'look.main': 'Ana tüy', 'look.patch1': 'Leke rengi 1', 'look.patch2': 'Leke rengi 2',
+      'look.points': 'Uçlar (yüz, kulak, pati)', 'look.stripes': 'Çizgiler', 'look.spots': 'Benekler', 'look.second': 'İkinci renk',
+      'look.eyeL': 'Sol göz', 'look.eyeR': 'Sağ göz', 'look.photo': 'Fotoğraftan', 'look.photoBtn': '📷 Fotoğraftan renk seç',
+      'look.useMain': 'Ana tüy olarak kullanmak için tıkla', 'look.useSecond': 'İkinci renk olarak kullanmak için tıkla',
+      'look.shape': 'Şekil', 'look.body': 'Gövde', 'look.ears': 'Kulaklar', 'look.tail': 'Kuyruk', 'look.extras': 'Aksesuarlar',
+      'look.collar': 'Tasma', 'look.bell': 'Zil', 'look.bow': 'Fiyonk', 'look.scar': 'Gözde yara izi', 'look.blush': 'Pembe yanaklar', 'look.accent': 'Tasma / fiyonk rengi',
+      'look.screen': 'Ekranında', 'look.short': 'Kısa ip', 'look.long': 'Uzun ip', 'look.left': 'Sol', 'look.right': 'Sağ',
+      'look.dragHint': 'Kediyi ekranda tutup sürükleyerek de taşıyabilirsin. Bırakınca düşer, pencerenin üstüne bırakırsan oraya oturur.',
+      'look.anyColor': 'Herhangi bir renk', 'look.photoDone': 'Renkler seçildi. Kullanmak için birine tıkla.', 'look.photoBad': 'Bu resim okunamadı.',
+      'opt.body.slim': 'İnce', 'opt.body.normal': 'Normal', 'opt.body.chonky': 'Tombiş', 'opt.body.fluffy': 'Pofuduk',
+      'opt.pattern.solid': 'Düz', 'opt.pattern.tabby': 'Tekir', 'opt.pattern.tuxedo': 'Smokin', 'opt.pattern.bicolor': 'İki renkli',
+      'opt.pattern.calico': 'Calico (üç renk)', 'opt.pattern.spots': 'Benekli', 'opt.pattern.pointed': 'Siyam',
+      'opt.ears.normal': 'Sivri', 'opt.ears.folded': 'Kıvrık (Scottish)', 'opt.ears.torn': 'Ucu kesik',
+      'opt.tail.long': 'Uzun', 'opt.tail.short': 'Kısa', 'opt.tail.fluffy': 'Pofuduk',
+      'story.about': 'Hakkında', 'story.name': 'Adı', 'story.nick': 'Lakapları', 'story.nickPh': 'Pofuduk, Küçük Patron',
+      'story.birthday': 'Doğum günü (ya da tahmin)', 'story.sex': 'Cinsiyeti', 'sex.she': 'Dişi', 'sex.he': 'Erkek', 'sex.they': 'Bilmiyorum',
+      'story.origin': 'Aileye nasıl katıldı', 'story.spot': 'En sevdiği yer', 'story.spotPh': 'güneşli pencere kenarı',
+      'story.likes': 'Bayıldığı şeyler', 'story.likesPh': 'ton balığı ve karton kutular', 'story.dislikes': 'Nefret ettikleri', 'story.dislikesPh': 'banyo ve kapı zili',
+      'story.personality': 'Kişilik', 'story.personalitySub': 'kedinin ekrandaki davranışını değiştirir',
+      'trait.energy.lo': 'Tembel', 'trait.energy.hi': 'Deli dolu', 'trait.social.lo': 'Utangaç', 'trait.social.hi': 'Yapışkan',
+      'trait.foodie.lo': 'Seçici', 'trait.foodie.hi': 'Obur', 'trait.grumpy.lo': 'Tatlı', 'trait.grumpy.hi': 'Huysuz',
+      'story.relations': 'İlişkiler', 'story.relAdd': '＋ İlişki ekle', 'story.relNone': 'Arkadaşlık ve rekabet kurmak için bir kedi daha ekle.',
+      'story.story': 'Hikâye', 'story.storyPh': "{name} hikâyesini yaz ya da yukarıdaki bilgilerden Nurehouse yazsın.",
+      'story.gen': '✨ Benim için yaz', 'story.genHint': 'Kedinin üstüne gelince hikâyeden cümleler baloncukta çıkar.', 'story.newStory': 'Yeni hikâye yazıldı',
+      'story.memorial': 'Gökkuşağı Köprüsü', 'story.memorialOn': '{name} aramızdan ayrıldı', 'story.memorialDate': 'Tarih',
+      'story.memorialNote': 'Hatırlatmalar ve mama tabelaları durur. {name} haleyle ev halkında kalır; “Ekranda” açıksa ekranında da durabilir.',
+      'origin.adopted': 'Barınaktan sahiplendik', 'origin.street': 'Sokakta bulduk', 'origin.born': 'Evde doğdu', 'origin.appeared': 'Bir gün kapıda belirdi',
+      'origin.gift': 'Hediye geldi', 'origin.rescued': 'Kurtarıldı', 'origin.other': 'Başka',
+      'rel.best friends with': 'en yakın arkadaşı:', 'rel.rivals with': 'rakibi:', 'rel.sibling of': 'kardeşi:', 'rel.parent of': 'annesi/babası olduğu:',
+      'rel.steals food from': 'mamasını çaldığı:', 'rel.grooms': 'yalayıp temizlediği:', 'rel.is afraid of': 'korktuğu:', 'rel.sleeps next to': 'yanında uyuduğu:',
+      'care.feeding': 'Mama saatleri', 'care.feedingSub': '{name} bu saatlerde “Mama!” tabelası tutar', 'care.addTime': '＋ Saat ekle',
+      'care.reminders': 'Bakım hatırlatmaları', 'care.remindersSub': 'günü gelince {name} hatırlatmayı ekranında tutar',
+      'care.none': 'Henüz hatırlatma yok. Aşağıdan ekle.', 'care.other': '＋ Diğer', 'care.newRem': 'Yeni hatırlatma',
+      'care.doneRepeat': 'Yapıldı, sonraki tarihe geç', 'care.doneOnce': 'Yapıldı, kaldır', 'care.next': 'Tamam! Sonraki: {d}', 'care.ok': 'Tamam!',
+      'rep.0': 'Bir kez', 'rep.7': 'Her hafta', 'rep.14': '2 haftada bir', 'rep.30': 'Her ay', 'rep.90': '3 ayda bir', 'rep.182': '6 ayda bir', 'rep.365': 'Her yıl',
+      'preset.vet': '🩺 Veteriner kontrolü', 'preset.vaccine': '💉 Aşı', 'preset.flea': '🐜 Pire ilacı', 'preset.worm': '🪱 İç parazit',
+      'preset.nails': '✂️ Tırnak kesimi', 'preset.weigh': '⚖️ Tartılma', 'preset.teeth': '🪥 Diş kontrolü',
+      'card.title': 'Paylaşım kartı', 'card.sub': "{name} hikâyesiyle bir resim, Instagram ya da WhatsApp için", 'card.save': '⬇ PNG olarak kaydet',
+      'set.title': 'Ayarlar', 'set.sub': 'Kediler ekranında nasıl davransın',
+      'set.lang': 'Dil', 'set.owners': 'Sahipleri', 'set.ownersSub': 'kediler sana adınla seslenir, şakalarında adını kullanır',
+      'set.ownersPh': 'Örn: Abdessamad, Annem', 'set.ownersHint': 'Virgülle ayır.',
+      'set.screen': 'Ekranda', 'set.show': 'Kedileri ekranda göster', 'set.roam': 'Serbestçe gezsinler (yürüsün, zıplasın, pencerelere otursun)',
+      'set.perch': 'Pencerelerin ve tarayıcı sekmelerinin üstüne otursunlar', 'set.focus': 'Odak modu: yalnızca bir kedi', 'set.focusCat': 'Odak kedisi', 'set.first': 'İlk kedi',
+      'set.size': 'Boyut', 'set.small': 'Küçük', 'set.big': 'Büyük',
+      'set.sound': 'Ses', 'set.soundOn': 'Miyavlama, mırlama ve müzik', 'set.volume': 'Ses seviyesi', 'set.speak': 'Kediler konuşsun (Windows sesiyle)',
+      'set.voiceOk': '✓ Konuşma sesi: {v}', 'set.voiceNone': 'Bilgisayarda Türkçe konuşma sesi yok. Kediler yine de kendi dillerinde “konuşur”. Gerçek Türkçe ses için: Windows Ayarlar › Saat ve dil › Konuşma › Ses ekle › Türkçe. Sonra Nurehouse’u yeniden başlat.',
+      'set.voiceNoneEn': 'No English voice found.', 'set.testVoice': '🔊 Sesi dene',
+      'set.jokes': 'Şakalar', 'set.jokesSub': 'kediler ara sıra sana takılır', 'jokes.0': 'Kapalı', 'jokes.1': 'Ara sıra', 'jokes.2': 'Sık sık',
+      'set.break': 'Esneme molası', 'set.breakSub': 'bir kedi aşağı iner ve sen mola verene kadar tabela tutar', 'break.0': 'Kapalı', 'min': '{n} dk',
+      'set.startup': 'Başlangıç', 'set.startWin': "Nurehouse'u Windows ile başlat",
+      'set.trayHint': 'Bu pencereyi kapatınca Nurehouse sağ alttaki simgede çalışmaya devam eder. Tamamen kapatmak için simgeden çık.',
+      'set.backup': 'Yedek', 'set.backupText': 'Her şey yalnızca bu bilgisayarda saklanır. Kedilerini korumak ya da başka bir bilgisayara taşımak için yedek al.',
+      'set.export': '⬇ Yedeği dışa aktar', 'set.import': '⬆ Yedeği içe aktar', 'set.imported': '{n} kedi içe aktarıldı', 'set.importBad': 'Bu dosya bir Nurehouse yedeği değil.',
+      'toast.added': 'Yeni kedi eklendi. Hikâye sekmesinden adını ver.', 'toast.samples': 'Üç örnek kedi taşındı. Ekranına bak!',
+      'toast.deleted': '{name} silindi', 'undo': 'Geri al', 'newCat': 'Yeni kedi', 'unnamed': 'İsimsiz',
+      'dot.due': 'Bir bakım hatırlatması var', 'dot.on': 'Ekranda', 'dot.off': 'Ekranda değil',
+      // tray
+      'tray.open': "Nurehouse'u aç", 'tray.show': 'Kediler ekranda', 'tray.focus': 'Odak modu (tek kedi)', 'tray.focusCat': 'Odak kedisi', 'tray.noCats': 'Henüz kedi yok',
+      'tray.break': 'Esneme molası', 'tray.off': 'Kapalı', 'tray.every': 'Her {n} dk', 'tray.quit': "Nurehouse'tan çık", 'tray.dance': '💃 Dans partisi',
+      'tray.sound': 'Ses açık', 'tray.joke': '😹 Bir şaka yap',
+      // overlay
+      'sign.break': '🧘 Esneme molası!', 'sign.breakSub': 'Kalk, sonra bana tıkla', 'sign.overdue': 'gecikti · açmak için tıkla', 'sign.today': 'bugün · açmak için tıkla',
+      'sign.feed': '🍽️ Mama!', 'sign.feedSub': 'verince tıkla', 'sign.bday': '🎂 Bugün doğum günüm!', 'sign.bdaySub': 'ödül maması bekliyorum',
+      'say.backToWork': 'Aferin insan. Hadi işine dön!', 'say.thanksFood': 'Mrrr. Teşekkürler.', 'say.bestDay': 'Hayatımın en güzel günü!', 'aka': 'diğer adı'
+    },
+    en: {
+      'menu.feed': '🍽️ Feed', 'menu.treat': '🐟 Treat', 'menu.ball': '🧶 Throw yarn', 'menu.laser': '🔴 Laser', 'menu.dance': '💃 Dance',
+      'menu.joke': '😹 Tell a joke', 'menu.sleep': '😴 Sleep', 'menu.hang': '🧵 Climb a string', 'menu.profile': '📋 Open profile', 'menu.groom': '🪮 Groom',
+      'tray.feedAll': '🍽️ Feed everyone', 'tray.ball': '🧶 Throw yarn', 'tray.laser': '🔴 Laser pointer',
+      'say.yum': 'Mmm, delicious! Thanks {o}!', 'say.treat': 'A treat! My favorite!', 'say.full': 'I am full, later.',
+      'sign.hungry': '😿 I am hungry!', 'sign.hungrySub': 'click to feed',
+      'stat.hunger': 'Fullness', 'stat.mood': 'Mood', 'stat.energy': 'Energy', 'stat.lastFed': 'Last meal: {t}', 'stat.never': 'not recorded yet',
+      'time.now': 'just now', 'time.min': '{n} min ago', 'time.h': '{n} h ago', 'time.d': '{n} days ago',
+      'btn.feed': '🍽️ Feed', 'btn.treat': '🐟 Treat', 'btn.ball': '🧶 Yarn', 'btn.laser': '🔴 Laser',
+      'hint.rightClick': 'Tip: right-click a cat on the screen: food, treats, yarn, laser, dance…',
+      'mood.happy': 'Happy', 'mood.ok': 'Fine', 'mood.hungry': 'Hungry', 'mood.sleepy': 'Sleepy',
+      'app.tagline': 'your cats, on your screen',
+      'nav.home': '🏠 Household', 'nav.settings': '⚙ Settings', 'nav.cats': 'Your cats',
+      'cat.add': '＋ Add a cat', 'cats.onScreen': 'Cats on screen', 'hint.toggle': 'Ctrl + Alt + P hides/shows · Ctrl + Alt + D dance party',
+      'dance.party': '💃 Dance party!',
+      'welcome.title': 'Welcome to Nurehouse', 'welcome.text': 'Add each of your cats, design how they look, write their stories. They will roam your screen, sit on your windows and dance while you work.',
+      'welcome.add': '＋ Add your first cat', 'welcome.samples': 'Try with 3 sample cats',
+      'home.title': 'Household', 'home.count': '{n} cats live here', 'home.upcoming': 'Coming up', 'home.upcomingSub': 'care reminders and birthdays in the next 7 days',
+      'home.nothing': 'Nothing due this week. Everyone is healthy and smug.', 'home.feeding': 'Feeding times',
+      'when.late': '{n} days late', 'when.today': 'today', 'when.in': 'in {n} days', 'birthday': 'Birthday!',
+      'done': 'Done ✓', 'forever': '🌈 forever loved',
+      'age.kitten': 'kitten', 'age.months': '{n} months old', 'age.years': '{n} years old',
+      'tab.look': '🎨 Look', 'tab.story': '📖 Story', 'tab.care': '🩺 Care', 'tab.card': '🖼️ Share card',
+      'delete': 'Delete', 'surprise': '🎲 Surprise me', 'onScreen': 'On screen', 'danceNow': '💃 Dance', 'speakNow': '🗣️ Say something',
+      'preview.cap': 'This is how {name} looks on your screen.', 'preview.capMem': 'Shown with a halo if you keep them on screen.',
+      'look.pattern': 'Coat pattern', 'look.colors': 'Colors', 'look.main': 'Main fur', 'look.patch1': 'Patch color 1', 'look.patch2': 'Patch color 2',
+      'look.points': 'Points (face, ears, paws)', 'look.stripes': 'Stripes', 'look.spots': 'Spots', 'look.second': 'Second color',
+      'look.eyeL': 'Left eye', 'look.eyeR': 'Right eye', 'look.photo': 'From a photo', 'look.photoBtn': '📷 Pick colors from a photo',
+      'look.useMain': 'Click to use as main fur', 'look.useSecond': 'Click to use as second color',
+      'look.shape': 'Shape', 'look.body': 'Body', 'look.ears': 'Ears', 'look.tail': 'Tail', 'look.extras': 'Extras',
+      'look.collar': 'Collar', 'look.bell': 'Bell', 'look.bow': 'Bow', 'look.scar': 'Scar over the eye', 'look.blush': 'Pink cheeks', 'look.accent': 'Collar / bow color',
+      'look.screen': 'On your screen', 'look.short': 'Short string', 'look.long': 'Long string', 'look.left': 'Left', 'look.right': 'Right',
+      'look.dragHint': 'You can also pick a cat up on the screen and drag it. Let go and it falls; drop it on a window and it sits there.',
+      'look.anyColor': 'Any color', 'look.photoDone': 'Colors picked. Click one to use it.', 'look.photoBad': 'That image could not be read.',
+      'opt.body.slim': 'Slim', 'opt.body.normal': 'Normal', 'opt.body.chonky': 'Chonky', 'opt.body.fluffy': 'Fluffy',
+      'opt.pattern.solid': 'Solid', 'opt.pattern.tabby': 'Tabby', 'opt.pattern.tuxedo': 'Tuxedo', 'opt.pattern.bicolor': 'Bicolor',
+      'opt.pattern.calico': 'Calico', 'opt.pattern.spots': 'Spots', 'opt.pattern.pointed': 'Siamese',
+      'opt.ears.normal': 'Pointy', 'opt.ears.folded': 'Folded', 'opt.ears.torn': 'Torn tip',
+      'opt.tail.long': 'Long', 'opt.tail.short': 'Short', 'opt.tail.fluffy': 'Fluffy',
+      'story.about': 'About', 'story.name': 'Name', 'story.nick': 'Nicknames', 'story.nickPh': 'Fluffbutt, Little Boss',
+      'story.birthday': 'Birthday (or best guess)', 'story.sex': 'Is a…', 'sex.she': 'Girl', 'sex.he': 'Boy', 'sex.they': 'Not sure',
+      'story.origin': 'How they joined the family', 'story.spot': 'Favorite spot', 'story.spotPh': 'the sunny windowsill',
+      'story.likes': 'Loves', 'story.likesPh': 'tuna and cardboard boxes', 'story.dislikes': 'Hates', 'story.dislikesPh': 'baths and the doorbell',
+      'story.personality': 'Personality', 'story.personalitySub': 'this changes how the cat behaves on screen',
+      'trait.energy.lo': 'Lazy', 'trait.energy.hi': 'Chaotic', 'trait.social.lo': 'Shy', 'trait.social.hi': 'Clingy',
+      'trait.foodie.lo': 'Picky eater', 'trait.foodie.hi': 'Foodie', 'trait.grumpy.lo': 'Sweet', 'trait.grumpy.hi': 'Grumpy',
+      'story.relations': 'Relationships', 'story.relAdd': '＋ Add a relationship', 'story.relNone': 'Add another cat to set up friendships and rivalries.',
+      'story.story': 'Story', 'story.storyPh': "Write {name}'s story, or let Nurehouse write one from the details above.",
+      'story.gen': '✨ Write it for me', 'story.genHint': 'Sentences from the story pop up when you hover over the cat.', 'story.newStory': 'New story written',
+      'story.memorial': 'Rainbow Bridge', 'story.memorialOn': '{name} has passed away', 'story.memorialDate': 'Date',
+      'story.memorialNote': 'Reminders and feeding signs stop. {name} stays in the household with a halo, and can stay on your screen if “On screen” is on.',
+      'origin.adopted': 'Adopted from a shelter', 'origin.street': 'Found on the street', 'origin.born': 'Born at home', 'origin.appeared': 'Showed up one day',
+      'origin.gift': 'A gift', 'origin.rescued': 'Rescued', 'origin.other': 'Other',
+      'rel.best friends with': 'is best friends with', 'rel.rivals with': 'is rivals with', 'rel.sibling of': 'is the sibling of', 'rel.parent of': 'is the parent of',
+      'rel.steals food from': 'steals food from', 'rel.grooms': 'grooms', 'rel.is afraid of': 'is afraid of', 'rel.sleeps next to': 'sleeps next to',
+      'care.feeding': 'Feeding times', 'care.feedingSub': '{name} holds up a “Feed me!” sign at these times', 'care.addTime': '＋ Add a time',
+      'care.reminders': 'Care reminders', 'care.remindersSub': 'on the due day, {name} holds the reminder on your screen',
+      'care.none': 'No reminders yet. Add one below.', 'care.other': '＋ Other', 'care.newRem': 'New reminder',
+      'care.doneRepeat': 'Mark done and move to the next date', 'care.doneOnce': 'Mark done and remove', 'care.next': 'Done! Next: {d}', 'care.ok': 'Done!',
+      'rep.0': 'One time', 'rep.7': 'Every week', 'rep.14': 'Every 2 weeks', 'rep.30': 'Every month', 'rep.90': 'Every 3 months', 'rep.182': 'Every 6 months', 'rep.365': 'Every year',
+      'preset.vet': '🩺 Vet checkup', 'preset.vaccine': '💉 Vaccine', 'preset.flea': '🐜 Flea treatment', 'preset.worm': '🪱 Deworming',
+      'preset.nails': '✂️ Nail trim', 'preset.weigh': '⚖️ Weigh-in', 'preset.teeth': '🪥 Teeth check',
+      'card.title': 'Share card', 'card.sub': 'a picture of {name} with the story, for Instagram or WhatsApp', 'card.save': '⬇ Save as PNG',
+      'set.title': 'Settings', 'set.sub': 'How the cats behave on your screen',
+      'set.lang': 'Language', 'set.owners': 'Owners', 'set.ownersSub': 'the cats call you by name and use it in their jokes',
+      'set.ownersPh': 'e.g. Abdessamad, Mom', 'set.ownersHint': 'Separate with commas.',
+      'set.screen': 'On screen', 'set.show': 'Show cats on screen', 'set.roam': 'Let them roam (walk, jump, sit on windows)',
+      'set.perch': 'Let them sit on windows and browser tabs', 'set.focus': 'Focus mode: only one cat', 'set.focusCat': 'Focus cat', 'set.first': 'First cat',
+      'set.size': 'Size', 'set.small': 'Small', 'set.big': 'Big',
+      'set.sound': 'Sound', 'set.soundOn': 'Meows, purrs and music', 'set.volume': 'Volume', 'set.speak': 'Let the cats talk (Windows voice)',
+      'set.voiceOk': '✓ Voice: {v}', 'set.voiceNone': 'No Turkish voice on this PC, so the cats talk in cat language. For a real voice: Windows Settings › Time & language › Speech › Add voices. Then restart Nurehouse.',
+      'set.voiceNoneEn': 'No English voice found.', 'set.testVoice': '🔊 Test voice',
+      'set.jokes': 'Jokes', 'set.jokesSub': 'the cats tease you now and then', 'jokes.0': 'Off', 'jokes.1': 'Sometimes', 'jokes.2': 'Often',
+      'set.break': 'Stretch break', 'set.breakSub': 'a cat comes down and holds a sign until you take a break', 'break.0': 'Off', 'min': '{n} min',
+      'set.startup': 'Startup', 'set.startWin': 'Start Nurehouse with Windows',
+      'set.trayHint': 'Closing this window keeps Nurehouse running in the tray (bottom right). Quit from the tray icon.',
+      'set.backup': 'Backup', 'set.backupText': 'Everything is saved on this computer only. Export a backup to keep your cats safe or move them to another PC.',
+      'set.export': '⬇ Export backup', 'set.import': '⬆ Import backup', 'set.imported': 'Imported {n} cats', 'set.importBad': 'That file is not a Nurehouse backup.',
+      'toast.added': 'New cat added. Give it a name in the Story tab.', 'toast.samples': 'Three sample cats moved in. Look at your screen!',
+      'toast.deleted': '{name} was deleted', 'undo': 'Undo', 'newCat': 'New cat', 'unnamed': 'Unnamed',
+      'dot.due': 'A care reminder is due', 'dot.on': 'On screen', 'dot.off': 'Not on screen',
+      'tray.open': 'Open Nurehouse', 'tray.show': 'Cats on screen', 'tray.focus': 'Focus mode (one cat)', 'tray.focusCat': 'Focus cat', 'tray.noCats': 'No cats yet',
+      'tray.break': 'Stretch break', 'tray.off': 'Off', 'tray.every': 'Every {n} min', 'tray.quit': 'Quit Nurehouse', 'tray.dance': '💃 Dance party',
+      'tray.sound': 'Sound on', 'tray.joke': '😹 Tell a joke',
+      'sign.break': '🧘 Stretch break!', 'sign.breakSub': 'Stand up, then click me', 'sign.overdue': 'overdue · click to open', 'sign.today': 'today · click to open',
+      'sign.feed': '🍽️ Feed me!', 'sign.feedSub': 'click when fed', 'sign.bday': '🎂 It\'s my birthday!', 'sign.bdaySub': 'treats are expected',
+      'say.backToWork': 'Good human. Back to work!', 'say.thanksFood': 'Purrrr. Thank you.', 'say.bestDay': 'Best day ever!', 'aka': 'aka'
+    }
+  };
+
+  let lang = 'tr';
+  function t(key, vars) {
+    let s = (D[lang] && D[lang][key]) ?? D.en[key] ?? key;
+    if (vars) for (const k of Object.keys(vars)) s = s.split('{' + k + '}').join(vars[k]);
+    return s;
+  }
+  function setLang(l) { lang = D[l] ? l : 'tr'; }
+  function getLang() { return lang; }
+
+  global.I18N = { t, setLang, getLang, TR, keys: (l) => Object.keys(D[l] || {}) };
+})(typeof window !== 'undefined' ? window : globalThis);

@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self'; media-src 'self' blob: data:">
+  <title>Nurehouse</title>
+  <link rel="stylesheet" href="manager.css">
+</head>
+<body>
+  <aside class="side">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 32 32"><path d="M6 14 8 3l7 7h2l7-7 2 11a11 10 0 1 1-20 0Z" fill="currentColor"/><circle cx="12" cy="18" r="1.6" fill="#2a1f1a"/><circle cx="20" cy="18" r="1.6" fill="#2a1f1a"/></svg>
+      </span>
+      <div>
+        <div class="brand-name">Nurehouse</div>
+        <div class="brand-sub" data-t="app.tagline"></div>
+      </div>
+    </div>
+
+    <nav class="side-nav">
+      <button class="nav-btn" data-act="view-home" data-t="nav.home"></button>
+      <button class="nav-btn party" data-act="party" data-t="dance.party"></button>
+    </nav>
+
+    <div class="side-label"><span data-t="nav.cats"></span> <span id="cat-count"></span></div>
+    <div id="cat-list" class="cat-list"></div>
+    <button class="add-btn" data-act="add-cat" data-t="cat.add"></button>
+
+    <div class="side-foot">
+      <label class="switch-row">
+        <input type="checkbox" id="show-cats">
+        <span class="switch"></span>
+        <span data-t="cats.onScreen"></span>
+      </label>
+      <div class="hint" data-t="hint.toggle"></div>
+      <button class="nav-btn small" data-act="view-settings" data-t="nav.settings"></button>
+    </div>
+  </aside>
+
+  <main id="main" class="main"></main>
+  <div id="toast" class="toast" role="status"></div>
+
+  <script src="i18n.js"></script>
+  <script src="catart.js"></script>
+  <script src="stories.js"></script>
+  <script src="sound.js"></script>
+  <script src="model.js"></script>
+  <script src="manager.js"></script>
+</body>
+</html>

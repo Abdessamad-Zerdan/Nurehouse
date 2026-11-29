@@ -1,0 +1,20 @@
+{
+  "name": "nurehouse",
+  "productName": "Nurehouse",
+  "version": "0.4.0",
+  "description": "Your house cats on your desktop: design them, write their stories, and let them roam, sit on your windows, dance and joke while you work.",
+  "main": "main.js",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test tests/unit.test.js",
+    "test:app": "node tests/run-app.js",
+    "test:all": "node --test tests/unit.test.js && node tests/run-app.js"
+  },
+  "devDependencies": {
+    "electron": "33.2.1"
+  },
+  "dependencies": {
+    "koffi": "^2.9.0"
+  }
+}

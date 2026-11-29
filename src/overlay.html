@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; media-src 'self' blob: data:">
+  <title>Nurehouse cats</title>
+  <style>
+    html, body { margin: 0; width: 100%; height: 100%; background: transparent; overflow: hidden; user-select: none;
+      font: 13px/1.35 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; }
+    #stage { position: absolute; inset: 0; }
+    #ropes { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; z-index: 50; }
+
+    .cat { position: absolute; left: 0; top: 0; width: 0; height: 0; will-change: transform; }
+    .art { position: absolute; cursor: grab; filter: drop-shadow(0 4px 5px rgba(0,0,0,.3)); transform-origin: 50% 100%; }
+    .art svg { width: 100%; height: auto; display: block; }
+    .cat.held .art { cursor: grabbing; filter: drop-shadow(0 14px 12px rgba(0,0,0,.28)); }
+    .cat.memorial .art { opacity: .78; }
+    .shadow { position: absolute; left: 0; top: 0; width: 80px; height: 12px; margin: -6px 0 0 -40px; border-radius: 50%;
+      background: radial-gradient(closest-side, rgba(0,0,0,.34), rgba(0,0,0,0)); pointer-events: none; will-change: transform, opacity; }
+
+    /* svg parts */
+    .cat-svg .tail { transform-box: view-box; animation: tail var(--tail, 2.6s) ease-in-out infinite; }
+    .cat-svg .hang-tail { transform-origin: 78px 150px; }
+    .cat-svg .sit-tail { transform-origin: 90px 150px; animation-name: tailSit; }
+    .cat-svg .loaf-tail { transform-origin: 110px 100px; animation-name: tailSit; animation-duration: 4s; }
+    @keyframes tail { 0%, 100% { transform: rotate(-9deg); } 50% { transform: rotate(11deg); } }
+    @keyframes tailSit { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(6deg); } }
+    .cat-svg .eyes { transform-box: fill-box; transform-origin: center; animation: blink var(--blink, 5.5s) infinite; }
+    @keyframes blink { 0%, 95%, 100% { transform: scaleY(1); } 97% { transform: scaleY(.08); } }
+    .cat-svg .pupil { transform: translate(var(--px, 0px), var(--py, 0px)); transition: transform .12s linear; }
+    .cat-svg .sleep-eyes, .cat-svg .brows, .cat-svg .happy-eyes, .cat-svg .mouth-open, .cat-svg .tongue,
+    .cat-svg .heart-eyes, .cat-svg .groom-paw { display: none; }
+    .asleep .cat-svg .eyes, .happy .cat-svg .eyes, .love .cat-svg .eyes, .yawn .cat-svg .eyes, .slowblink .cat-svg .eyes { display: none; }
+    .asleep .cat-svg .sleep-eyes, .yawn .cat-svg .sleep-eyes, .slowblink .cat-svg .sleep-eyes { display: inline; }
+    .happy:not(.asleep):not(.love) .cat-svg .happy-eyes { display: inline; }
+    .love:not(.asleep) .cat-svg .heart-eyes { display: inline; }
+    .annoyed .cat-svg .brows { display: inline; }
+    .talking .cat-svg .mouth-open { display: inline; animation: talk .26s steps(2) infinite; }
+    .talking .cat-svg .mouth, .yawn .cat-svg .mouth, .eating .cat-svg .mouth { display: none; }
+    .yawn .cat-svg .mouth-open { display: inline; transform-box: fill-box; transform-origin: 50% 0; transform: scale(1.5, 1.9); }
+    .licking .cat-svg .tongue, .grooming .cat-svg .tongue { display: inline; animation: lick .35s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 0; }
+    @keyframes lick { 0%, 100% { transform: scaleY(.6); } 50% { transform: scaleY(1.15); } }
+    @keyframes talk { 0% { opacity: 1; } 100% { opacity: 0; } }
+    .cat-svg .ear-l, .cat-svg .ear-r { transform-box: view-box; }
+    .cat-svg .ear-l { transform-origin: 56px 44px; } .cat-svg .ear-r { transform-origin: 84px 44px; }
+    .twitch .cat-svg .ear-l { animation: twitch .35s ease-in-out 2; }
+    .twitch .cat-svg .ear-r { animation: twitch .35s ease-in-out 2 reverse; }
+    @keyframes twitch { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(-14deg); } }
+    .annoyed .cat-svg .ear-l { transform: rotate(-22deg) translateY(4px); }
+    .annoyed .cat-svg .ear-r { transform: rotate(22deg) translateY(4px); }
+
+    /* walking: front legs step, body waddles */
+    .cat-svg .fleg { transform-box: view-box; }
+    .walking .cat-svg .fleg-l { animation: stepA var(--step, .42s) ease-in-out infinite; }
+    .walking .cat-svg .fleg-r { animation: stepA var(--step, .42s) ease-in-out infinite; animation-delay: calc(var(--step, .42s) / -2); }
+    @keyframes stepA { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+    .running .art { animation: run var(--step, .3s) ease-in-out infinite; }
+    @keyframes run { 0%, 100% { transform: translateY(0) scale(1, 1); } 50% { transform: translateY(-5px) scale(1.04, .96); } }
+
+    /* grooming: one paw up to the mouth, head tilts */
+    .grooming .cat-svg .fleg-r { display: none; }
+    .grooming .cat-svg .groom-paw { display: inline; transform-box: view-box; transform-origin: 80px 104px; animation: groom .5s ease-in-out infinite; }
+    .grooming .cat-svg .head { transform-box: view-box; transform-origin: 70px 88px; transform: rotate(-8deg); }
+    @keyframes groom { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(-10deg) translateY(2px); } }
+
+    /* eating: head dips into the bowl */
+    .eating .cat-svg .head { transform-box: view-box; transform-origin: 70px 90px; animation: eat .42s ease-in-out infinite; }
+    .eating .cat-svg .mouth-open { display: inline; animation: talk .21s steps(2) infinite; }
+    @keyframes eat { 0%, 100% { transform: translateY(14px) rotate(2deg) scale(.97); } 50% { transform: translateY(18px) rotate(-2deg) scale(.97); } }
+
+    /* hanging, held and jumping: legs kick */
+    .cat-svg .leg-l, .cat-svg .leg-r, .cat-svg .arm-l, .cat-svg .arm-r { transform-box: view-box; }
+    .cat-svg .leg-l { transform-origin: 61px 148px; } .cat-svg .leg-r { transform-origin: 79px 148px; }
+    .cat-svg .arm-l { transform-origin: 53px 92px; } .cat-svg .arm-r { transform-origin: 87px 92px; }
+    .kicking .cat-svg .leg-l { animation: kickL .5s ease-in-out infinite; }
+    .kicking .cat-svg .leg-r { animation: kickR .5s ease-in-out infinite; }
+    @keyframes kickL { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(18deg); } }
+    @keyframes kickR { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(-18deg); } }
+
+    /* landing, pouncing, wiggling */
+    .art.land { animation: squash .3s ease-out; }
+    @keyframes squash { 0% { transform: scale(1.18, .78); } 60% { transform: scale(.95, 1.06); } 100% { transform: none; } }
+    .wiggle .art { animation: wiggle .12s linear infinite; }
+    @keyframes wiggle { 0%, 100% { transform: translateX(-1.5px) rotate(-2deg); } 50% { transform: translateX(1.5px) rotate(2deg); } }
+    .stretch .art { animation: stretch 1.2s ease-in-out; }
+    @keyframes stretch { 0%, 100% { transform: none; } 40% { transform: scale(1.12, .82); } 70% { transform: scale(.94, 1.1); } }
+
+    /* dancing (timed to the beat with --beat) */
+    .dancing .art { animation: dBounce var(--beat, .5s) ease-in-out infinite; }
+    .dancing.m-sway .art { animation: dSway calc(var(--beat, .5s) * 2) ease-in-out infinite; }
+    .dancing.m-spin .art { animation: dSpin calc(var(--beat, .5s) * 4) ease-in-out infinite; }
+    .dancing.m-hop .art { animation: dHop var(--beat, .5s) cubic-bezier(.3,0,.5,1) infinite; }
+    .dancing.m-twist .art { animation: dTwist calc(var(--beat, .5s) * 2) ease-in-out infinite; }
+    .dancing .cat-svg .arm-l { animation: waveL var(--beat, .5s) ease-in-out infinite; }
+    .dancing .cat-svg .arm-r { animation: waveR var(--beat, .5s) ease-in-out infinite; }
+    .dancing.m-sway .cat-svg .arm-l, .dancing.m-sway .cat-svg .arm-r { animation-duration: calc(var(--beat, .5s) * 2); }
+    .dancing .cat-svg .leg-l { animation: kickL var(--beat, .5s) ease-in-out infinite; }
+    .dancing .cat-svg .leg-r { animation: kickR var(--beat, .5s) ease-in-out infinite; animation-delay: calc(var(--beat, .5s) / -2); }
+    .dancing .cat-svg .fleg-l { animation: stepA var(--beat, .5s) ease-in-out infinite; }
+    .dancing .cat-svg .fleg-r { animation: stepA var(--beat, .5s) ease-in-out infinite; animation-delay: calc(var(--beat, .5s) / -2); }
+    .dancing .cat-svg .head { transform-box: view-box; transform-origin: 70px 88px; animation: headBop var(--beat, .5s) ease-in-out infinite; }
+    @keyframes dBounce { 0%, 100% { transform: translateY(0) scale(1, 1); } 25% { transform: translateY(2px) scale(1.06, .93); } 55% { transform: translateY(-10px) scale(.96, 1.04); } }
+    @keyframes dSway { 0%, 100% { transform: rotate(-12deg); } 50% { transform: rotate(12deg); } }
+    @keyframes dSpin { 0%, 100% { transform: scaleX(1); } 25% { transform: scaleX(.1) translateY(-6px); } 50% { transform: scaleX(-1); } 75% { transform: scaleX(.1) translateY(-6px); } }
+    @keyframes dHop { 0%, 100% { transform: translateY(0); } 45% { transform: translateY(-22px) rotate(6deg); } }
+    @keyframes dTwist { 0%, 100% { transform: skewX(-10deg) translateX(-4px); } 50% { transform: skewX(10deg) translateX(4px); } }
+    @keyframes waveL { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(-28deg); } }
+    @keyframes waveR { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(28deg); } }
+    @keyframes headBop { 0%, 100% { transform: rotate(-6deg); } 50% { transform: rotate(6deg); } }
+
+    .hud { position: absolute; left: 0; top: 0; width: 0; height: 0; pointer-events: none; z-index: 950; }
+    .bubble { position: absolute; left: 30px; bottom: 6px; min-width: 110px; max-width: 260px; padding: 9px 12px; border-radius: 14px;
+      background: linear-gradient(180deg, #FFFFFF, #FFF7EE); color: #2A211C; box-shadow: 0 6px 18px rgba(0,0,0,.22), inset 0 -2px 0 rgba(0,0,0,.04);
+      pointer-events: none; width: max-content; opacity: 0; transform: translateY(4px) scale(.96); transform-origin: left bottom; transition: opacity .15s, transform .15s; }
+    .bubble.show { opacity: 1; transform: none; }
+    .bubble::before { content: ""; position: absolute; left: -6px; bottom: 10px; border: 6px solid transparent; border-left: 0; border-right-color: #FFF9F2; }
+    .bubble b { display: block; font-size: 13.5px; }
+    .bubble .nick { color: #8A7A6E; font-size: 11.5px; }
+    .bubble .line { margin-top: 2px; }
+    .bubble .bars { display: flex; gap: 8px; margin-top: 6px; font-size: 11px; color: #7C6A5E; }
+    .bubble .bar { width: 46px; height: 5px; border-radius: 3px; background: #EEE3D7; overflow: hidden; display: inline-block; vertical-align: middle; margin-left: 3px; }
+    .bubble .bar i { display: block; height: 100%; background: linear-gradient(90deg, #F08A50, #E35FA8); border-radius: 3px; }
+    .bubble.big { font-size: 14px; font-weight: 600; }
+    .bubble.left { left: auto; right: 30px; transform-origin: right bottom; }
+    .bubble.left::before { left: auto; right: -6px; border-right: 0; border-left: 6px solid #FFF9F2; border-top-color: transparent; border-bottom-color: transparent; }
+
+    .zzz { position: absolute; left: 10px; top: -26px; color: #8C7CF0; font-weight: 800; pointer-events: none; display: none; text-shadow: 0 1px 2px rgba(255,255,255,.8); }
+    .asleep-hud .zzz { display: block; animation: zzz 2.8s ease-in-out infinite; }
+    @keyframes zzz { 0% { transform: translate(0, 10px) scale(.7); opacity: 0; } 30% { opacity: 1; } 100% { transform: translate(14px, -18px) scale(1.15); opacity: 0; } }
+
+    .sign { position: absolute; left: 0; top: 0; white-space: nowrap; z-index: 960;
+      background: linear-gradient(180deg, #FFF9EF, #F7E8D2); color: #3A2B22; border: 2px solid #C9A27E; border-radius: 9px; padding: 5px 10px; font-weight: 700;
+      box-shadow: 0 4px 10px rgba(0,0,0,.25); cursor: pointer; display: none; }
+    .sign.show { display: block; }
+    .sign.alert { background: linear-gradient(180deg, #FFF0EC, #FFD9CF); border-color: #E0765B; }
+    .sign small { display: block; font-weight: 500; font-size: 11px; color: #7C6A5E; }
+
+    .fx { position: absolute; font-size: 20px; pointer-events: none; animation: fxUp 1.6s ease-out forwards; text-shadow: 0 1px 2px rgba(0,0,0,.3); z-index: 970; }
+    .fx.heart { color: #E8435A; font-size: 16px; }
+    @keyframes fxUp { 0% { transform: translate(0, 0) scale(.6); opacity: 0; } 20% { opacity: 1; } 100% { transform: translate(var(--dx, 20px), -70px) scale(1.2) rotate(15deg); opacity: 0; } }
+    .dust { position: absolute; width: 8px; height: 8px; border-radius: 50%; background: rgba(200,190,180,.75); pointer-events: none; animation: dust .55s ease-out forwards; }
+    @keyframes dust { 0% { transform: translate(0, 0) scale(.6); opacity: .9; } 100% { transform: translate(var(--dx), -10px) scale(1.6); opacity: 0; } }
+    .crumb { position: absolute; width: 4px; height: 4px; border-radius: 2px; background: #9A5B33; pointer-events: none; animation: crumb .6s ease-in forwards; }
+    @keyframes crumb { 0% { transform: translate(0, 0); opacity: 1; } 100% { transform: translate(var(--dx), 14px); opacity: 0; } }
+
+    /* items: bowl, treat, yarn ball, laser dot */
+    .item { position: absolute; left: 0; top: 0; pointer-events: none; will-change: transform; }
+    .item svg { display: block; width: 100%; height: auto; overflow: visible; }
+    .item.ball { pointer-events: auto; cursor: grab; }
+    .item.fade { transition: opacity .8s; opacity: 0; }
+    .laser { position: absolute; left: 0; top: 0; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; pointer-events: none; z-index: 990;
+      background: radial-gradient(circle, #fff 0 18%, #ff2b2b 30%, rgba(255,0,0,.35) 60%, rgba(255,0,0,0) 72%); box-shadow: 0 0 12px 4px rgba(255,30,30,.55); display: none; }
+    .laser.on { display: block; }
+
+    /* right-click menu */
+    .menu { position: absolute; z-index: 1000; background: rgba(28,22,18,.92); backdrop-filter: blur(8px); color: #F6EDE4; border-radius: 14px;
+      padding: 6px; box-shadow: 0 10px 30px rgba(0,0,0,.35); display: none; min-width: 170px; border: 1px solid rgba(255,255,255,.08); }
+    .menu.show { display: block; animation: menuIn .14s ease-out; }
+    @keyframes menuIn { from { transform: scale(.94); opacity: 0; } }
+    .menu .mh { font-weight: 700; padding: 6px 10px 4px; font-size: 13.5px; }
+    .menu .ms { padding: 0 10px 6px; font-size: 11.5px; color: #BBA99A; display: flex; gap: 10px; }
+    .menu button { display: block; width: 100%; text-align: left; background: none; border: 0; color: inherit; font: inherit; padding: 7px 10px; border-radius: 9px; cursor: pointer; }
+    .menu button:hover { background: rgba(255,255,255,.1); }
+  </style>
+</head>
+<body>
+  <div id="stage"><svg id="ropes" xmlns="http://www.w3.org/2000/svg"></svg></div>
+  <div class="laser" id="laser"></div>
+  <div class="menu" id="menu"></div>
+  <script src="i18n.js"></script>
+  <script src="catart.js"></script>
+  <script src="stories.js"></script>
+  <script src="sound.js"></script>
+  <script src="model.js"></script>
+  <script src="rope.js"></script>
+  <script src="overlay.js"></script>
+</body>
+</html>
